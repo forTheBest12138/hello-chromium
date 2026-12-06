@@ -73,6 +73,7 @@ jobs:
       - name: Configure GN & Build chrome
         run: |
           cd chromium/src
+          python3 build/linux/sysroot_scripts/install-sysroot.py --arch=amd64
           gn gen out/Release --args='is_debug=false symbol_level=0 enable_nacl=false is_official_build=false'
           ninja -C out/Release chrome
 
