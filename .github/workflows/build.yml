@@ -55,6 +55,11 @@ jobs:
           git add -A
           git commit -q -m "base: chromium ${VERSION}"
 
+      - name: Apply ungoogled-chromium base patches
+        run: |
+          git clone --depth 1 --branch "${CHROMIUM_VERSION}-1" https://github.com/ungoogled-software/ungoogled-chromium.git ungoogled-chromium
+          python3 ungoogled-chromium/utils/patches.py apply chromium/src ungoogled-chromium/patches
+
       - name: Apply fingerprint patches
         run: |
           chmod +x scripts/apply_patches.sh
