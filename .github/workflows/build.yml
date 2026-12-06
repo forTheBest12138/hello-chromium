@@ -32,7 +32,7 @@ jobs:
       - name: Install build dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y git curl xz-utils python3 pkg-config ninja-build \
+          sudo apt-get install -y git curl xz-utils python3 pkg-config ninja-build generate-ninja \
             libglib2.0-dev libnss3-dev libatk1.0-dev libatk-bridge2.0-dev \
             libcups2-dev libdrm-dev libxkbcommon-dev libxcomposite-dev \
             libxdamage-dev libxfixes-dev libxrandr-dev libgbm-dev libasound2-dev \
