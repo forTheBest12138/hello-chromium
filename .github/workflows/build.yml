@@ -59,6 +59,7 @@ jobs:
         run: |
           git clone --depth 1 --branch "${CHROMIUM_VERSION}-1" https://github.com/ungoogled-software/ungoogled-chromium.git ungoogled-chromium
           python3 ungoogled-chromium/utils/patches.py apply chromium/src ungoogled-chromium/patches
+          cd chromium/src && git add -A && git commit -q -m "base: ungoogled-chromium"
 
       - name: Apply fingerprint patches
         run: |
