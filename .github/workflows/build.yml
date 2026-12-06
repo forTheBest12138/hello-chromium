@@ -1,0 +1,73 @@
+name: Build Chromium (Pure Patch)
+
+on:
+  push:
+    tags:
+      - '[0-9]+.[0-9]+.[0-9]+.[0-9]+-[0-9]+'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-linux:
+    name: Build Linux x64
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    steps:
+      - name: Free disk space
+        uses: jlumbroso/free-disk-space@main
+        with:
+          tool-cache: false
+          android: true
+          dotnet: true
+          haskell: true
+          large-packages: true
+          docker-images: true
+          swap-storage: true
+
+      - name: Check out hello-chromium
+        uses: actions/checkout@v4
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y git curl xz-utils python3 pkg-config ninja-build \
+            libglib2.0-dev libnss3-dev libatk1.0-dev libatk-bridge2.0-dev \
+            libcups2-dev libdrm-dev libxkbcommon-dev libxcomposite-dev \
+            libxdamage-dev libxfixes-dev libxrandr-dev libgbm-dev libasound2-dev \
+            libpango1.0-dev libcairo2-dev
+
+      - name: Download & extract Chromium source
+        run: |
+          VERSION=$(cat VERSION | tr -d '[:space:]')
+          echo "CHROMIUM_VERSION=$VERSION" >> $GITHUB_ENV
+          mkdir -p chromium
+          cd chromium
+          curl -fSL "https://commondatastorage.googleapis.com/chromium-browser-official/chromium-${VERSION}-lite.tar.xz" -o chromium.tar.xz
+          tar -xf chromium.tar.xz
+          rm -f chromium.tar.xz
+          mv "chromium-${VERSION}" src
+          cd src
+          git init -q
+          git config user.name "ci"
+          git config user.email "ci@example.com"
+          git add -A
+          git commit -q -m "base: chromium ${VERSION}"
+
+      - name: Apply fingerprint patches
+        run: |
+          chmod +x scripts/apply_patches.sh
+          ./scripts/apply_patches.sh "$PWD/chromium/src"
+
+      - name: Configure GN & Build chrome
+        run: |
+          cd chromium/src
+          gn gen out/Release --args='is_debug=false symbol_level=0 enable_nacl=false is_official_build=false'
+          ninja -C out/Release chrome
+
+      - name: Package & Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: hello-chromium-linux-x64
+          path: chromium/src/out/Release/chrome
