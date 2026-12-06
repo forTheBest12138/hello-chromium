@@ -76,7 +76,11 @@ jobs:
           python3 build/linux/sysroot_scripts/install-sysroot.py --arch=amd64
           python3 tools/clang/scripts/update.py
           python3 tools/rust/update_rust.py
-          gn gen out/Release --args='is_debug=false symbol_level=0 enable_nacl=false is_official_build=false'
+          mkdir -p out/Release
+          cp ../../ungoogled-chromium/flags.gn out/Release/args.gn
+          echo 'is_debug=false' >> out/Release/args.gn
+          echo 'symbol_level=0' >> out/Release/args.gn
+          gn gen out/Release
           ninja -C out/Release chrome
 
       - name: Package & Upload artifact
