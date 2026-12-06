@@ -74,6 +74,8 @@ jobs:
         run: |
           cd chromium/src
           python3 build/linux/sysroot_scripts/install-sysroot.py --arch=amd64
+          python3 tools/clang/scripts/update.py
+          python3 tools/rust/update_rust.py
           gn gen out/Release --args='is_debug=false symbol_level=0 enable_nacl=false is_official_build=false'
           ninja -C out/Release chrome
 
